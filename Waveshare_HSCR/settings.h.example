@@ -25,7 +25,7 @@
 #define AP_PASSWORD     ""
 
 // ---------------------------------------------------------------
-// Alert pattern while any request is waiting: vibrate (and blink the
+// Alert pattern while any request is waiting: beep (and blink the
 // badge) for BUZZ_ON_MS, pause for BUZZ_OFF_MS, repeat — until the last
 // waiting request is marked Attended.
 // ---------------------------------------------------------------

@@ -13,8 +13,9 @@
 // Water); any icon with a pending request shows a red badge, blinking until
 // attended. Tapping a badged icon opens a detail screen naming the table;
 // its "Attended" button clears that request and returns home, showing the
-// next queued request's badge if there is one. The watch vibrates (motor on
-// GPIO18) while any request is waiting.
+// next queued request's badge if there is one. While any request is
+// waiting the speaker beeps (in step with the blinking badge) until the last
+// one is marked Attended; these units have no vibration motor fitted.
 //
 // Pin numbers and driver classes below come from Waveshare's own GitHub demo
 // repo (github.com/waveshareteam/ESP32-S3-Touch-AMOLED-2.06,
@@ -44,6 +45,8 @@
 #include "bg_image.h"
 #include "service_icons.h"
 #include "brand_assets.h"
+#include <ESP_I2S.h>
+#include "es8311.h"
 
 // ---- pin map (Waveshare's pin_config.h for this board) ---------------------
 #define LCD_SDIO0 4
@@ -61,7 +64,15 @@
 #define TP_INT    38
 #define TP_RESET  9
 #define PIN_BOOT  0   // BOOT button, active-low
-#define PIN_MOTOR 18  // vibration motor (NPN switch, motor fed from AXP2101 ALDO3)
+// Speaker: ES8311 codec over I2S, then an NS4150B amplifier enabled by
+// PIN_SPK_AMP (pins from Waveshare's ES8311 example for this board).
+#define I2S_BCLK   41
+#define I2S_LRCK   45
+#define I2S_DOUT   40
+#define I2S_DIN    42
+#define I2S_MCLK   16
+#define PIN_SPK_AMP 46
+#define AUDIO_RATE 16000
 
 static Arduino_DataBus *gfxBus = new Arduino_ESP32QSPI(
     LCD_CS, LCD_SCLK, LCD_SDIO0, LCD_SDIO1, LCD_SDIO2, LCD_SDIO3);
@@ -260,6 +271,68 @@ inline IconRect HSCRFaceLCD::iconRect(int i) {
 
 inline IconRect HSCRFaceLCD::attendedButtonRect() {
   return IconRect{30, 400, (int16_t)(LCD_WIDTH - 60), 80};
+}
+
+// ---- alarm beep ----------------------------------------------------------
+// A dedicated task keeps the I2S stream fed, so the beep never stutters while
+// the UI is busy rendering. g_alarm: a request is waiting (amplifier on);
+// g_beepOn: the "on" half of the beep rhythm (tone vs. silence).
+static I2SClass i2s;
+static volatile bool g_alarm = false;
+static volatile bool g_beepOn = false;
+
+static void beepTask(void *) {
+  // 10 ms of stereo audio: a full-scale 2 kHz square wave (8 samples per
+  // cycle at 16 kHz) — the loudest, most piercing signal the codec can output
+  // without clipping. Silence must also be streamed during pauses, otherwise
+  // the I2S DMA keeps replaying the last tone buffer.
+  static int16_t tone[2 * AUDIO_RATE / 100];
+  static int16_t silence[2 * AUDIO_RATE / 100];
+  for (int i = 0; i < AUDIO_RATE / 100; i++) {
+    int16_t v = ((i / 4) % 2) ? -32767 : 32767;
+    tone[2 * i] = tone[2 * i + 1] = v;
+  }
+  bool ampOn = false;
+  for (;;) {
+    if (!g_alarm) {
+      if (ampOn) {
+        for (int k = 0; k < 10; k++) i2s.write((uint8_t *)silence, sizeof(silence));
+        digitalWrite(PIN_SPK_AMP, LOW);
+        ampOn = false;
+      }
+      vTaskDelay(pdMS_TO_TICKS(20));
+      continue;
+    }
+    if (!ampOn) {
+      digitalWrite(PIN_SPK_AMP, HIGH);
+      ampOn = true;
+    }
+    i2s.write((uint8_t *)(g_beepOn ? tone : silence), sizeof(tone));
+  }
+}
+
+static bool audioBegin() {
+  pinMode(PIN_SPK_AMP, OUTPUT);
+  digitalWrite(PIN_SPK_AMP, LOW);
+  i2s.setPins(I2S_BCLK, I2S_LRCK, I2S_DOUT, I2S_DIN, I2S_MCLK);
+  if (!i2s.begin(I2S_MODE_STD, AUDIO_RATE, I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO, I2S_STD_SLOT_BOTH)) {
+    return false;
+  }
+  es8311_handle_t codec = es8311_create(0, ES8311_ADDRESS_0);
+  const es8311_clock_config_t clk = {
+    .mclk_inverted = false,
+    .sclk_inverted = false,
+    .mclk_from_mclk_pin = true,
+    .mclk_frequency = AUDIO_RATE * 256,
+    .sample_frequency = AUDIO_RATE,
+  };
+  if (es8311_init(codec, &clk, ES8311_RESOLUTION_16, ES8311_RESOLUTION_16) != ESP_OK) return false;
+  if (es8311_sample_frequency_config(codec, clk.mclk_frequency, clk.sample_frequency) != ESP_OK) return false;
+  // 75 maps to the codec's 0 dB setting: with a full-scale square wave that
+  // is already maximum loudness; anything higher only adds clipping.
+  if (es8311_voice_volume_set(codec, 75, NULL) != ESP_OK) return false;
+  xTaskCreatePinnedToCore(beepTask, "beep", 4096, NULL, 2, NULL, 0);
+  return true;
 }
 
 // ---- framebuffer rendering ---------------------------------------------
@@ -669,7 +742,8 @@ inline void HSCRFaceLCD::setupRoutes() {
     wake();
     badgeFlashOn_ = true;
     badgeFlashUntil_ = millis() + BUZZ_ON_MS;
-    digitalWrite(PIN_MOTOR, HIGH);
+    g_beepOn = true;
+    g_alarm = true;
     if (state_ == FACE_HOME) render();
     // If staff is viewing a *different* request's detail screen, the new
     // one just waits quietly in the queue — no need to interrupt them.
@@ -749,7 +823,6 @@ inline void HSCRFaceLCD::begin() {
     pmu.setPowerKeyPressOffTime(XPOWERS_POWEROFF_4S);
     pmu.setLongPressPowerOFF();
     pmu.enableLongPressShutdown();
-    pmu.enableALDO3();  // supply rail for the vibration motor
     pmu.enableBattDetection();
     pmu.enableBattVoltageMeasure();
     pmu.enableVbusVoltageMeasure();
@@ -764,11 +837,16 @@ inline void HSCRFaceLCD::begin() {
   }
 
   pinMode(PIN_BOOT, INPUT_PULLUP);
-  pinMode(PIN_MOTOR, OUTPUT);
-  // Short buzz at power-on: confirms the motor is fitted and working.
-  digitalWrite(PIN_MOTOR, HIGH);
-  delay(300);
-  digitalWrite(PIN_MOTOR, LOW);
+  // Short beep at power-on: confirms the speaker is working.
+  if (audioBegin()) {
+    g_beepOn = true;
+    g_alarm = true;
+    delay(200);
+    g_alarm = false;
+    g_beepOn = false;
+  } else {
+    Serial.println("speaker/codec init failed - request alerts will be silent");
+  }
 
   // There's no internet (AP-only) to get real time from, so there's no NTP
   // here. isClockIntegrityGuaranteed() reflects the PCF85063's own
@@ -879,19 +957,21 @@ inline void HSCRFaceLCD::loop() {
   touchWasDown_ = touchDown;
 }
 
-// While any request is waiting: pulse the vibration motor and blink the
+// While any request is waiting: beep the speaker and blink the
 // home-screen badges together (on BUZZ_ON_MS, off BUZZ_OFF_MS). Stops the
 // moment the last request is marked Attended.
 inline void HSCRFaceLCD::alertPump() {
   if (pendingCount_ == 0) {
-    digitalWrite(PIN_MOTOR, LOW);
+    g_alarm = false;
+    g_beepOn = false;
     if (!badgeFlashOn_) badgeFlashOn_ = true;
     return;
   }
   unsigned long now = millis();
   if (now < badgeFlashUntil_) return;
   badgeFlashOn_ = !badgeFlashOn_;
-  digitalWrite(PIN_MOTOR, badgeFlashOn_ ? HIGH : LOW);
+  g_alarm = true;
+  g_beepOn = badgeFlashOn_;
   badgeFlashUntil_ = now + (badgeFlashOn_ ? BUZZ_ON_MS : BUZZ_OFF_MS);
   if (state_ == FACE_HOME) render();
 }
