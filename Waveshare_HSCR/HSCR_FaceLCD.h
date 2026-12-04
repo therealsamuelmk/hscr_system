@@ -162,6 +162,10 @@ private:
   unsigned long badgeFlashUntil_ = 0;
   bool badgeFlashOn_ = true;
   String lastClockText_ = "";
+  bool pmuOk_ = false;
+  int battPercent_ = -1;          // -1 = no battery detected
+  bool battCharging_ = false;
+  unsigned long battNextPoll_ = 0;
 
   DNSServer dns_;
   WebServer server_{80};
@@ -182,6 +186,8 @@ private:
   void renderHome();
   void renderDetail();
   void renderClock();
+  void renderBattery();
+  void updateBattery();
   void render();          // compose the current screen in RAM, then one blit
   void updateClock();
 
@@ -363,6 +369,67 @@ inline void HSCRFaceLCD::renderBoot() {
 
 inline void HSCRFaceLCD::renderClock() {
   fbTextCentered(FONT_CLOCK, lastClockText_.c_str(), LCD_WIDTH / 2, 20, WHITE);
+  renderBattery();
+}
+
+// Filled triangle with anti-aliasing via 4x4 supersampling per pixel.
+static void fbTriangle(float x0, float y0, float x1, float y1, float x2, float y2, uint16_t c) {
+  int minX = (int)floorf(fminf(x0, fminf(x1, x2))), maxX = (int)ceilf(fmaxf(x0, fmaxf(x1, x2)));
+  int minY = (int)floorf(fminf(y0, fminf(y1, y2))), maxY = (int)ceilf(fmaxf(y0, fmaxf(y1, y2)));
+  auto edge = [](float ax, float ay, float bx, float by, float px, float py) {
+    return (bx - ax) * (py - ay) - (by - ay) * (px - ax);
+  };
+  float area = edge(x0, y0, x1, y1, x2, y2);
+  for (int y = minY; y < maxY; y++) {
+    for (int x = minX; x < maxX; x++) {
+      int hits = 0;
+      for (int sy = 0; sy < 4; sy++) {
+        for (int sx = 0; sx < 4; sx++) {
+          float px = x + (sx + 0.5f) / 4, py = y + (sy + 0.5f) / 4;
+          float w0 = edge(x1, y1, x2, y2, px, py), w1 = edge(x2, y2, x0, y0, px, py), w2 = edge(x0, y0, x1, y1, px, py);
+          if (area > 0 ? (w0 >= 0 && w1 >= 0 && w2 >= 0) : (w0 <= 0 && w1 <= 0 && w2 <= 0)) hits++;
+        }
+      }
+      if (hits) fbBlend(x, y, c, (uint8_t)(hits * 255 / 16));
+    }
+  }
+}
+
+// Battery gauge to the right of the clock: outlined cell with a fill level
+// (red at 20% or below), a lightning bolt while charging, and the
+// percentage underneath. Hidden when no battery is detected.
+inline void HSCRFaceLCD::renderBattery() {
+  if (battPercent_ < 0) return;
+  const int bx = 336, by = 44, bw = 42, bh = 22;
+  fbRoundRect(bx, by, bw, bh, 6, WHITE);
+  fbRoundRect(bx + 2, by + 2, bw - 4, bh - 4, 4, BLACK, 200);
+  fbRoundRect(bx + bw + 1, by + 7, 4, bh - 14, 2, WHITE);  // terminal nub
+  int fillW = (bw - 8) * battPercent_ / 100;
+  if (fillW > 0) {
+    uint16_t c = battPercent_ <= 20 ? COLOR_BADGE_RED : COLOR_TILE_ORDER;
+    fbRoundRect(bx + 4, by + 4, fillW, bh - 8, 2, c);
+  }
+  if (battCharging_) {
+    float cx = bx + bw / 2.0f, cy = by + bh / 2.0f;
+    fbTriangle(cx + 3, cy - 10, cx - 7, cy + 2, cx + 1, cy + 2, WHITE);
+    fbTriangle(cx - 3, cy + 10, cx + 7, cy - 2, cx - 1, cy - 2, WHITE);
+  }
+  char buf[6];
+  snprintf(buf, sizeof(buf), "%d%%", battPercent_);
+  fbTextCentered(FONT_SMALL, buf, bx + bw / 2 + 2, by + bh + 6, WHITE);
+}
+
+// Polls the power chip every few seconds; re-renders only on a change.
+inline void HSCRFaceLCD::updateBattery() {
+  if (!pmuOk_ || millis() < battNextPoll_) return;
+  battNextPoll_ = millis() + 5000;
+  int pct = pmu.getBatteryPercent();
+  if (pct > 100) pct = 100;
+  bool chg = pct >= 0 && pmu.isCharging();
+  if (pct == battPercent_ && chg == battCharging_) return;
+  battPercent_ = pct;
+  battCharging_ = chg;
+  render();
 }
 
 inline void HSCRFaceLCD::renderHome() {
@@ -665,6 +732,8 @@ inline void HSCRFaceLCD::begin() {
   // firmware — hold ~1s to switch on, hold ~4s to switch off. Being a
   // hardware cut-off, it works even if this firmware ever hangs.
   if (pmu.init(Wire, IIC_SDA, IIC_SCL)) {
+    pmuOk_ = true;
+    pmu.enableGauge();  // fuel gauge that reports the battery percentage
     pmu.setPowerKeyPressOnTime(XPOWERS_POWERON_1S);
     pmu.setPowerKeyPressOffTime(XPOWERS_POWEROFF_4S);
     pmu.setLongPressPowerOFF();
@@ -736,6 +805,7 @@ inline void HSCRFaceLCD::begin() {
   setupRoutes();
   server_.begin();
 
+  updateBattery();
   updateClock();  // sets the time text and renders the home screen
   lastActivity_ = millis();
 }
@@ -757,6 +827,7 @@ inline void HSCRFaceLCD::loop() {
   }
 
   updateClock();
+  updateBattery();
 
   bool touchDown = touchIsDown();
   if (touchDown) lastActivity_ = millis();
