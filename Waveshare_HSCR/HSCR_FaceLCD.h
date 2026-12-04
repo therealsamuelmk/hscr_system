@@ -43,6 +43,7 @@
 #include "ui_fonts.h"
 #include "bg_image.h"
 #include "service_icons.h"
+#include "brand_assets.h"
 
 // ---- pin map (Waveshare's pin_config.h for this board) ---------------------
 #define LCD_SDIO0 4
@@ -508,12 +509,9 @@ static const char PAGE_STYLE[] =
   "padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))"
   "}"
   ".wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px}"
-  ".brand{display:flex;align-items:center;gap:12px}"
-  ".mark{width:44px;height:44px;border-radius:14px;background:var(--glass-strong);"
-  "backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:var(--out-sm);"
-  "display:grid;place-items:center;font-weight:800;font-size:14px;color:var(--ink)}"
-  ".brand b{display:block;font-size:15px;font-weight:800}"
-  ".brand small{display:block;color:var(--muted);font-size:12.5px}"
+  ".brand{display:flex;align-items:center;justify-content:space-between;gap:12px}"
+  ".brand img{height:40px;width:auto;display:block}"
+  ".brand small{color:var(--muted);font-size:12.5px;font-weight:600}"
   ".glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);"
   "border:1px solid var(--border);border-radius:26px;box-shadow:var(--out)}"
   "h1{font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em;color:var(--ink)}"
@@ -559,12 +557,13 @@ inline String HSCRFaceLCD::pageOrderForm() {
   String html =
     "<!DOCTYPE html><html><head><meta charset='utf-8'>"
     "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
-    "<title>HSCR Table Service</title>";
+    "<link rel='icon' href='/mark.png'><link rel='apple-touch-icon' href='/mark.png'>"
+    "<title>Servestack Table Service</title>";
   html += PAGE_STYLE;
   html +=
     "</head><body><div class='wrap'>"
-    "<div class='brand'><div class='mark'>HS</div>"
-    "<div><b>HSCR</b><small>Table service</small></div></div>"
+    "<div class='brand'><img src='/logo.png' alt='Servestack Tech Solutions'>"
+    "<small>Table service</small></div>"
 
     "<div class='glass' style='padding:24px 22px'>"
     "<h1>What do you need?</h1>"
@@ -603,12 +602,13 @@ inline String HSCRFaceLCD::pageThanks(const String &table, const String &service
   String html =
     "<!DOCTYPE html><html><head><meta charset='utf-8'>"
     "<meta name='viewport' content='width=device-width,initial-scale=1,viewport-fit=cover'>"
+    "<link rel='icon' href='/mark.png'><link rel='apple-touch-icon' href='/mark.png'>"
     "<title>Request sent</title>";
   html += PAGE_STYLE;
   html +=
     "</head><body><div class='wrap'>"
-    "<div class='brand'><div class='mark'>HS</div>"
-    "<div><b>HSCR</b><small>Table service</small></div></div>"
+    "<div class='brand'><img src='/logo.png' alt='Servestack Tech Solutions'>"
+    "<small>Table service</small></div>"
 
     "<div class='glass' style='padding:32px 24px;text-align:center'>"
     "<div class='tick'><svg viewBox='0 0 24 24'><path d='M4 12.5l5.5 5.5L20 6.5'/></svg></div>"
@@ -623,6 +623,17 @@ inline String HSCRFaceLCD::pageThanks(const String &table, const String &service
 }
 
 inline void HSCRFaceLCD::setupRoutes() {
+  // Brand images: cached by the phone so the order page loads fast after
+  // the first visit.
+  server_.on("/logo.png", HTTP_GET, [this]() {
+    server_.sendHeader("Cache-Control", "public, max-age=604800");
+    server_.send_P(200, "image/png", (const char *)LOGO_PNG, sizeof(LOGO_PNG));
+  });
+  server_.on("/mark.png", HTTP_GET, [this]() {
+    server_.sendHeader("Cache-Control", "public, max-age=604800");
+    server_.send_P(200, "image/png", (const char *)MARK_PNG, sizeof(MARK_PNG));
+  });
+
   server_.on("/", HTTP_GET, [this]() {
     Serial.printf("GET / from %s\n", server_.client().remoteIP().toString().c_str());
     server_.send(200, "text/html", pageOrderForm());
@@ -754,6 +765,9 @@ inline void HSCRFaceLCD::begin() {
 
   pinMode(PIN_BOOT, INPUT_PULLUP);
   pinMode(PIN_MOTOR, OUTPUT);
+  // Short buzz at power-on: confirms the motor is fitted and working.
+  digitalWrite(PIN_MOTOR, HIGH);
+  delay(300);
   digitalWrite(PIN_MOTOR, LOW);
 
   // There's no internet (AP-only) to get real time from, so there's no NTP
