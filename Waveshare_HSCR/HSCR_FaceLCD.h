@@ -564,35 +564,36 @@ inline void HSCRFaceLCD::updateClock() {
 // design) so the ordering experience feels consistent across device types,
 // even though this device's own screen now looks completely different.
 
+// Guest page theme matches the watch and info.hscr.online: the dimmed
+// Ankara pattern (served by the watch as /bg.jpg) with solid white cards,
+// forest green for the selected service and burnt orange for the action.
 static const char PAGE_STYLE[] =
   "<style>"
   ":root{"
-  "--bg:#F0F0F3;--ink:#101012;--muted:#6B6B70;"
-  "--glass:rgba(255,255,255,.55);--glass-strong:rgba(255,255,255,.75);"
-  "--border:rgba(255,255,255,.8);"
-  "--out:6px 6px 14px rgba(0,0,0,.14),-6px -6px 14px rgba(255,255,255,.9);"
-  "--out-sm:4px 4px 9px rgba(0,0,0,.12),-4px -4px 9px rgba(255,255,255,.85);"
-  "--in:inset 4px 4px 8px rgba(0,0,0,.12),inset -4px -4px 8px rgba(255,255,255,.9);"
+  "--ink:#151A23;--muted:#5F6670;--brand:#2D7A12;--brand-dk:#173A12;--brand-l:#EAF3E2;"
+  "--accent:#D9730D;--accent-dk:#B35C06;--card:rgba(255,255,255,.94);"
+  "--shadow:0 10px 26px rgba(0,0,0,.28);--shadow-sm:0 6px 16px rgba(0,0,0,.22);"
   "}"
   "*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}"
   "html,body{margin:0;padding:0}"
+  "html{background:#173A12}"
   "body{"
-  "font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;"
-  "color:var(--ink);background:var(--bg);min-height:100vh;display:flex;justify-content:center;"
-  "padding:max(28px,env(safe-area-inset-top)) 20px max(28px,env(safe-area-inset-bottom))"
+  "font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,sans-serif;color:var(--ink);"
+  "background:linear-gradient(160deg,rgba(12,26,10,.88),rgba(23,58,18,.78)),url(/bg.jpg) center/cover fixed #173A12;"
+  "min-height:100vh;display:flex;justify-content:center;"
+  "padding:max(24px,env(safe-area-inset-top)) 18px max(28px,env(safe-area-inset-bottom))"
   "}"
-  ".wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px}"
-  ".brand{display:flex;align-items:center;justify-content:space-between;gap:12px}"
-  ".brand img{height:40px;width:auto;display:block}"
-  ".brand small{color:var(--muted);font-size:12.5px;font-weight:600}"
-  ".glass{background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);"
-  "border:1px solid var(--border);border-radius:26px;box-shadow:var(--out)}"
+  ".wrap{width:100%;max-width:420px;display:flex;flex-direction:column;gap:16px}"
+  ".brand{display:flex;align-items:center;justify-content:space-between;gap:12px;"
+  "background:#fff;border-radius:20px;padding:10px 16px;box-shadow:var(--shadow-sm)}"
+  ".brand img{height:36px;width:auto;display:block}"
+  ".brand small{color:var(--brand);font-size:12.5px;font-weight:700}"
+  ".glass{background:var(--card);border-radius:24px;box-shadow:var(--shadow)}"
   "h1{font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:-.02em;color:var(--ink)}"
   ".lead{color:var(--muted);font-size:14.5px;margin:0;line-height:1.5}"
-  ".field{padding:16px 18px;display:flex;align-items:center;gap:14px;border-radius:20px;"
-  "background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);"
-  "box-shadow:var(--in)}"
-  ".field label{font-size:13px;font-weight:600;color:var(--muted);flex:none}"
+  ".field{padding:16px 18px;display:flex;align-items:center;gap:14px;border-radius:20px;background:#fff;"
+  "border-left:5px solid var(--accent);box-shadow:var(--shadow-sm)}"
+  ".field label{font-size:13px;font-weight:700;color:var(--muted);flex:none}"
   ".field input{flex:1;min-width:0;border:0;background:transparent;outline:none;"
   "font-family:inherit;color:var(--ink);font-size:26px;font-weight:800;text-align:right}"
   "input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{"
@@ -601,28 +602,27 @@ static const char PAGE_STYLE[] =
   ".svc{position:relative;display:block}"
   ".svc input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}"
   ".svc .card{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:20px;"
-  "background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);"
-  "border:1px solid var(--border);box-shadow:var(--out-sm);"
+  "background:var(--card);border:2px solid transparent;box-shadow:var(--shadow-sm);"
   "transition:background .18s ease,color .18s ease,transform .12s ease}"
-  ".svc input:checked~.card{background:var(--ink);color:#fff;border-color:var(--ink)}"
-  ".svc input:checked~.card .muted-text{color:rgba(255,255,255,.72)}"
-  ".svc input:checked~.card .icon{background:rgba(255,255,255,.16)}"
+  ".svc input:checked~.card{background:var(--brand);color:#fff;border-color:#8BC34A}"
+  ".svc input:checked~.card .muted-text{color:rgba(255,255,255,.8)}"
+  ".svc input:checked~.card .icon{background:rgba(255,255,255,.18)}"
   ".svc input:checked~.card .icon svg{stroke:#fff}"
   ".svc input:active~.card{transform:scale(.98)}"
-  ".icon{width:42px;height:42px;flex:none;border-radius:13px;background:rgba(0,0,0,.06);"
+  ".icon{width:42px;height:42px;flex:none;border-radius:13px;background:var(--brand-l);"
   "display:grid;place-items:center;transition:background .18s ease}"
-  ".icon svg{width:20px;height:20px;stroke:var(--ink);fill:none;stroke-width:1.9;"
+  ".icon svg{width:20px;height:20px;stroke:var(--brand);fill:none;stroke-width:1.9;"
   "stroke-linecap:round;stroke-linejoin:round;transition:stroke .18s ease}"
   ".card b{display:block;font-size:15.5px;font-weight:700}"
   ".card span.muted-text{display:block;font-size:12px;color:var(--muted);margin-top:2px;"
   "transition:color .18s ease}"
-  "button{width:100%;padding:17px;border:0;border-radius:20px;font-family:inherit;"
-  "background:var(--ink);color:#fff;font-size:16px;font-weight:700;box-shadow:var(--out)}"
-  "button:active{transform:scale(.98);box-shadow:var(--out-sm)}"
-  "a.back{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:700;"
+  "button{width:100%;padding:17px;border:0;border-radius:999px;font-family:inherit;"
+  "background:var(--accent);color:#fff;font-size:16px;font-weight:800;box-shadow:0 10px 22px rgba(217,115,13,.45)}"
+  "button:active{transform:scale(.98);background:var(--accent-dk)}"
+  "a.back{display:inline-flex;align-items:center;gap:6px;color:#fff;font-weight:700;"
   "text-decoration:none;font-size:14.5px}"
-  ".tick{width:56px;height:56px;border-radius:50%;background:var(--ink);"
-  "box-shadow:var(--out);display:grid;place-items:center;margin:0 auto 4px}"
+  ".tick{width:56px;height:56px;border-radius:50%;background:var(--brand);"
+  "box-shadow:0 8px 18px rgba(45,122,18,.4);display:grid;place-items:center;margin:0 auto 4px}"
   ".tick svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}"
   "</style>";
 
@@ -701,6 +701,10 @@ inline void HSCRFaceLCD::setupRoutes() {
   server_.on("/logo.png", HTTP_GET, [this]() {
     server_.sendHeader("Cache-Control", "public, max-age=604800");
     server_.send_P(200, "image/png", (const char *)LOGO_PNG, sizeof(LOGO_PNG));
+  });
+  server_.on("/bg.jpg", HTTP_GET, [this]() {
+    server_.sendHeader("Cache-Control", "public, max-age=604800");
+    server_.send_P(200, "image/jpeg", (const char *)BG_JPG, sizeof(BG_JPG));
   });
   server_.on("/mark.png", HTTP_GET, [this]() {
     server_.sendHeader("Cache-Control", "public, max-age=604800");
