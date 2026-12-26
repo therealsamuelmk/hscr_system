@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HSCR by ServStack Tech Solutions</title>
-<meta name="description" content="HSCR is a wearable table-service system for Zambian hospitality, by ServStack Tech Solutions. No internet, no app, no data bundle. A guest scans a QR code and the waiter's watch buzzes.">
-<link rel="icon" href="data:,">
+<title>Pulsiq by Servestack Tech Solutions</title>
+<meta name="description" content="Pulsiq is a wearable table-service system for Zambian hospitality, by Servestack Tech Solutions. No internet, no app, no data bundle. A guest scans a QR code and the waiter's watch alerts them.">
+<meta property="og:title" content="Pulsiq by Servestack Tech Solutions">
+<meta property="og:description" content="Service on every wrist: a guest scans a code and the waiter's watch alerts them, with no internet, no app and no data bundle.">
+<meta property="og:image" content="https://info.hscr.online/assets/watch-home.png">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="apple-touch-icon" href="assets/servestack-mark-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
-  --blue:#1842B6;--blue-dk:#0F2E85;--blue-l:#EAF0FC;
-  --green:#26D48C;--green-dk:#1CB877;--mint:#D9F5EB;
-  --ink:#0B0B10;--muted:#6B7280;--line:#ECEDF2;--card:#FBFBFD;--bg:#FFFFFF;
+  /* Palette sampled from the Pulsiq watch's Ankara-pattern background */
+  --brand:#2D7A12;--brand-dk:#173A12;--brand-l:#EAF3E2;
+  --accent:#D9730D;--accent-dk:#B35C06;--accent-l:#FCEFDF;
+  --ink:#151A23;--muted:#6B7280;--line:#ECEDF2;--card:#FBFBFD;--bg:#FFFFFF;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -28,16 +33,16 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.02em}
 h2{font-size:38px;line-height:1.2}
 h3{font-size:19px}
 p{margin:0}
-.eyebrow{color:var(--blue);font-weight:700;font-size:15px;margin-bottom:10px;display:block}
+.eyebrow{color:var(--brand);font-weight:700;font-size:15px;margin-bottom:10px;display:block}
 .lead{font-size:17px;line-height:1.7;color:var(--muted);max-width:640px}
 .center{text-align:center;margin-left:auto;margin-right:auto}
 
 .btn{display:inline-flex;align-items:center;gap:8px;padding:15px 30px;border-radius:999px;font-weight:700;font-size:15px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .15s ease,box-shadow .15s ease}
-.btn-green{background:var(--green);color:#fff;box-shadow:0 10px 22px rgba(38,212,140,.35)}
-.btn-green:hover{background:var(--green-dk);transform:translateY(-2px)}
-.btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 22px rgba(24,66,182,.3)}
-.btn-blue:hover{background:var(--blue-dk);transform:translateY(-2px)}
-.btn-white{background:#fff;color:var(--blue)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 10px 22px rgba(217,115,13,.35)}
+.btn-accent:hover{background:var(--accent-dk);transform:translateY(-2px)}
+.btn-brand{background:var(--brand);color:#fff;box-shadow:0 10px 22px rgba(45,122,18,.3)}
+.btn-brand:hover{background:var(--brand-dk);transform:translateY(-2px)}
+.btn-white{background:#fff;color:var(--brand)}
 .btn-white:hover{transform:translateY(-2px)}
 .btn-sm{padding:10px 22px;font-size:13.5px}
 
@@ -46,51 +51,49 @@ p{margin:0}
 .topbar .wrap{display:flex;justify-content:space-between;align-items:center;height:42px}
 .topbar .left{display:flex;gap:26px}
 .topbar .left span{display:inline-flex;align-items:center;gap:7px}
-.topbar .left svg{color:var(--green)}
+.topbar .left svg{color:var(--accent)}
 .topbar .social{display:flex;gap:10px}
 .topbar .social a{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.08);display:grid;place-items:center}
-.topbar .social a:hover{background:var(--green);color:#fff}
+.topbar .social a:hover{background:var(--accent);color:#fff}
 
 /* nav */
-.nav{background:var(--blue);position:sticky;top:0;z-index:40}
+.nav{background:#fff;position:sticky;top:0;z-index:40;box-shadow:0 1px 0 var(--line),0 6px 18px rgba(11,11,16,.05)}
 .nav .wrap{display:flex;align-items:center;justify-content:space-between;height:78px}
-.logo{display:flex;flex-direction:column;line-height:1.15;text-decoration:none;color:#fff}
-.logo-main{font-weight:800;font-size:21px}
-.logo-main b{color:var(--green)}
-.logo-caption{font-size:10.5px;font-weight:600;color:#9FB3E8;letter-spacing:.02em}
+.logo{display:block;line-height:0}
+.logo img{height:46px;width:auto}
 .navlinks{display:flex;gap:32px;font-size:15px;font-weight:600}
-.navlinks a{text-decoration:none;color:#D8E1FA}
-.navlinks a:hover,.navlinks a.active{color:#fff}
+.navlinks a{text-decoration:none;color:#3B4250}
+.navlinks a:hover,.navlinks a.active{color:var(--brand)}
 .navcta{display:flex;align-items:center;gap:16px}
-.navphone{display:flex;align-items:center;gap:10px;color:#fff;font-size:13.5px}
-.navphone .ic{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;flex:none}
+.navphone{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:13.5px}
+.navphone .ic{width:38px;height:38px;border-radius:50%;background:var(--brand-l);display:grid;place-items:center;flex:none}
 .navphone b{display:block;font-size:14px}
-.navphone span{color:#BFD0F5}
-.burger{display:none;width:40px;height:40px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;align-items:center;justify-content:center;flex:none}
-.mobile-menu{display:none;flex-direction:column;background:var(--blue-dk);padding:6px 24px 18px}
+.navphone span{color:var(--muted)}
+.burger{display:none;width:40px;height:40px;border:0;border-radius:10px;background:var(--brand-l);color:var(--brand-dk);cursor:pointer;align-items:center;justify-content:center;flex:none}
+.mobile-menu{display:none;flex-direction:column;background:#fff;padding:6px 24px 18px}
 .mobile-menu.open{display:flex}
-.mobile-menu a{color:#fff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 0;border-top:1px solid rgba(255,255,255,.14)}
+.mobile-menu a{color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;padding:14px 0;border-top:1px solid var(--line)}
 
 /* hero */
-.hero{background:linear-gradient(120deg,#0B1440 0%,#122A7A 55%,var(--blue) 100%);color:#fff;padding:100px 0;position:relative;overflow:hidden}
+.hero{background:linear-gradient(120deg,rgba(12,26,10,.95) 0%,rgba(20,44,15,.88) 50%,rgba(45,122,18,.72) 100%),url(assets/ankara.jpg) center/cover;color:#fff;padding:100px 0;position:relative;overflow:hidden}
 .hero .wrap{display:grid;grid-template-columns:1.05fr .95fr;gap:50px;align-items:center;position:relative;z-index:2}
-.hero .eyebrow{color:var(--green)}
+.hero .eyebrow{color:var(--accent)}
 .hero h1{font-size:52px;line-height:1.12;color:#fff;margin:14px 0 20px}
-.hero p.lead{color:#C7D0EE}
+.hero p.lead{color:#D8E4D0}
 .hero-cta{display:flex;gap:16px;margin-top:32px;flex-wrap:wrap}
-.hero-blob{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(38,212,140,.35),transparent 70%);width:520px;height:520px;top:-140px;right:-140px;z-index:1}
+.hero-blob{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(217,115,13,.28),transparent 70%);width:520px;height:520px;top:-140px;right:-140px;z-index:1}
 
 /* stats */
-.stats-band{background:var(--green)}
+.stats-band{background:linear-gradient(90deg,var(--brand-dk),#1F4A16)}
 .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:0}
 .statgrid div{padding:34px 20px;display:flex;align-items:flex-start;gap:14px}
-.statgrid b{font-size:34px;font-weight:800;color:var(--blue);flex:none;line-height:1}
-.statgrid span{font-size:13.5px;color:#fff;line-height:1.4;display:block;padding-top:2px}
+.statgrid b{font-size:34px;font-weight:800;color:#F5A04A;flex:none;line-height:1}
+.statgrid span{font-size:13.5px;color:#E3EBDD;line-height:1.4;display:block;padding-top:2px}
 
 /* about */
 .about .wrap{display:grid;grid-template-columns:.9fr 1.1fr;gap:66px;align-items:center}
-.about-stack{position:relative;height:420px}
-.about-stack .pc1{position:absolute;left:0;top:20px;width:230px}
+.about-stack{position:relative;height:470px}
+.about-stack .pc1{position:absolute;left:0;top:0;width:230px}
 .about-stack .pc2{position:absolute;right:0;bottom:0;width:230px}
 .about-stack .frame{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 20px 40px rgba(11,11,16,.1);padding:20px;display:flex;justify-content:center}
 .about h2{font-size:34px}
@@ -98,23 +101,18 @@ p{margin:0}
 .flagbar{display:flex;height:6px;width:120px;border-radius:4px;overflow:hidden;margin:22px 0}
 .flagbar i{flex:1}
 
-/* watch + phone mockups */
-.watchwrap{display:flex;flex-direction:column;align-items:center;flex:none}
-.strap{width:66px;height:50px;background:#2B2734;border-radius:12px 12px 4px 4px}
-.strap.bot{border-radius:4px 4px 12px 12px}
-.strap.top{margin-bottom:-7px}.strap.bot{margin-top:-7px}
-.bezel{background:#0E0C14;border-radius:27px;padding:16px;box-shadow:0 14px 30px rgba(11,11,16,.28),inset 0 0 0 2px #3A3546;position:relative;z-index:2}
-.eink{width:140px;height:140px;position:relative;overflow:hidden;font-family:"Courier New",Menlo,monospace;font-weight:700;background:#fff;color:#000}
-.eink.idle{background:#000;color:#fff}
-.eink div{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
-.e-top{top:0;height:20px;background:#fff;color:#000;font-size:11.5px;line-height:20px}
-.e-mid{top:47px;font-size:11.5px;line-height:15px}
-.e-bot{top:111px;height:29px;background:#fff;color:#000;font-size:8.5px;line-height:13px;padding-top:2px}
-.e-atop{top:0;height:20px;background:#000;color:#fff;font-size:11.5px;line-height:20px}
-.e-table{top:26px;font-size:11.5px;line-height:15px}
-.e-rule{height:1px;background:#000;left:8px!important;right:8px!important}
-.e-msg{top:50px;font-size:8.5px;line-height:11px;text-align:left!important;left:7px!important}
-.e-foot{top:109px;font-size:8.5px;line-height:13px;text-align:left!important;left:10px!important}
+/* Pulsiq watch mockup (Waveshare ESP32-S3 AMOLED 2.06, 410x502 screen) */
+.awatch{--w:200px;display:flex;flex-direction:column;align-items:center;flex:none}
+.awatch .strap{width:calc(var(--w)*.56);height:calc(var(--w)*.3);background:linear-gradient(180deg,#252b24,#121611);border-radius:14px 14px 6px 6px}
+.awatch .strap.bot{border-radius:6px 6px 14px 14px}
+.awatch .case{position:relative;z-index:2;width:var(--w);padding:calc(var(--w)*.055);margin:-6px 0;background:linear-gradient(160deg,#454b44 0%,#141814 45%,#0a0c0a 100%);border-radius:calc(var(--w)*.2);box-shadow:0 18px 36px rgba(11,11,16,.32),inset 0 0 0 2px #50574f}
+.awatch .case:after{content:"";position:absolute;right:-4px;top:30%;width:4px;height:18%;background:#30362f;border-radius:0 3px 3px 0}
+.awatch img{display:block;width:100%;aspect-ratio:410/502;border-radius:calc(var(--w)*.13)}
+.hero-art{display:flex;justify-content:center}
+.hero-watch{display:flex;align-items:center;gap:28px}
+.qrcard{flex:none;width:150px;background:#fff;border-radius:22px;padding:14px 14px 10px;text-align:center;box-shadow:0 18px 36px rgba(0,0,0,.35)}
+.qrcard img{display:block;width:122px;height:122px;margin:0 auto;image-rendering:pixelated}
+.qrcard span{display:block;margin-top:6px;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--brand-dk)}
 /* iPhone 16 Pro Max frame (430:932 viewport ratio) with Dynamic Island */
 .iphone{position:relative;width:170px;aspect-ratio:430/932;flex:none;filter:drop-shadow(0 16px 30px rgba(11,11,16,.3))}
 .iphone .frame{position:absolute;inset:0;background:linear-gradient(155deg,#57575b 0%,#1c1c1e 42%,#08080a 100%);border-radius:19%/8.7%;padding:2.6%}
@@ -133,18 +131,18 @@ p{margin:0}
 /* advantage / service cards */
 .advgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .adv{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 28px;box-shadow:0 10px 28px rgba(11,11,16,.05);text-align:left}
-.adv svg{color:var(--blue);margin-bottom:20px}
+.adv svg{color:var(--brand);margin-bottom:20px}
 .adv h3{margin-bottom:10px;font-size:18px}
 .adv p{font-size:14.5px;color:var(--muted);margin-bottom:20px}
-.adv .link{color:var(--blue);font-weight:700;font-size:13.5px;text-decoration:none}
+.adv .link{color:var(--brand);font-weight:700;font-size:13.5px;text-decoration:none}
 
 /* how it works - gallery tiles */
 .gallery{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 26px;align-items:stretch}
 .gtile{position:relative;padding-top:10px;display:flex;flex-direction:column}
-.gtile:before{content:"";position:absolute;top:0;left:16px;right:16px;height:18px;border-radius:18px 18px 0 0;background:var(--green)}
+.gtile:before{content:"";position:absolute;top:0;left:16px;right:16px;height:18px;border-radius:18px 18px 0 0;background:var(--accent)}
 .gtile .card{position:relative;flex:1;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:30px 20px 26px;text-align:center;box-shadow:0 10px 26px rgba(11,11,16,.06)}
-.gtile .vis{height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
-.gtile .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--blue-l);color:var(--blue);font-weight:800;font-size:12px;align-items:center;justify-content:center;margin-bottom:12px}
+.gtile .vis{height:230px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.gtile .num{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--brand-l);color:var(--brand);font-weight:800;font-size:12px;align-items:center;justify-content:center;margin-bottom:12px}
 .gtile h3{font-size:17px;margin-bottom:8px}
 .gtile p{font-size:13.5px;color:var(--muted)}
 
@@ -155,54 +153,54 @@ p{margin:0}
 .cmp td{padding:18px 14px;border-top:1px solid var(--line);line-height:1.4;vertical-align:top}
 .cmp td:first-child{font-weight:800}
 .cmp .y{color:#0E7A3A;font-weight:700}.cmp .n{color:#B42318;font-weight:700}.cmp .m{color:#8A6A00;font-weight:700}
-.cmp tr.us td{background:var(--blue-l)}
-.cmp tr.us td:first-child{border-radius:14px 0 0 14px;color:var(--blue)}
+.cmp tr.us td{background:var(--brand-l)}
+.cmp tr.us td:first-child{border-radius:14px 0 0 14px;color:var(--brand)}
 .cmp tr.us td:last-child{border-radius:0 14px 14px 0}
 
 /* pricing */
 .pricing{background:var(--card)}
 .pricegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;align-items:stretch}
 .ptier{background:#fff;border-radius:22px;padding:34px 28px;border:1px solid var(--line);box-shadow:0 10px 28px rgba(11,11,16,.05);display:flex;flex-direction:column}
-.ptier.feat{border:2px solid var(--blue)}
-.ptag{display:inline-block;background:var(--mint);color:var(--green-dk);font-weight:700;font-size:12px;padding:6px 14px;border-radius:999px;margin-bottom:18px;white-space:nowrap}
-.ptier.feat .ptag{background:var(--blue-l);color:var(--blue)}
+.ptier.feat{border:2px solid var(--brand)}
+.ptag{display:inline-block;background:var(--accent-l);color:var(--accent-dk);font-weight:700;font-size:12px;padding:6px 14px;border-radius:999px;margin-bottom:18px;white-space:nowrap}
+.ptier.feat .ptag{background:var(--brand-l);color:var(--brand)}
 .ptier .amt{font-size:34px;font-weight:800;letter-spacing:-.01em}
 .ptier .zmw{font-size:13.5px;color:var(--muted);margin-top:6px}
 .ptier ul{flex:1}
 .ptier ul{list-style:none;margin:24px 0 30px;padding:0}
 .ptier li{display:flex;gap:10px;font-size:14.5px;margin-bottom:12px;color:#2b2b33}
-.ptier li svg{flex:none;margin-top:2px;color:var(--green-dk)}
+.ptier li svg{flex:none;margin-top:2px;color:var(--accent-dk)}
 .trial{text-align:center;margin-top:30px;font-size:14px;color:var(--muted)}
 
 /* contact */
-.contact{background:var(--mint)}
+.contact{background:var(--accent-l)}
 .cinfo{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:50px}
 .cinfo a{display:flex;align-items:center;gap:16px;background:#fff;border-radius:16px;padding:22px 22px;text-decoration:none;color:inherit;box-shadow:0 8px 20px rgba(11,11,16,.05);transition:transform .15s ease}
 .cinfo a:hover{transform:translateY(-3px)}
-.cinfo .ic{width:48px;height:48px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;flex:none}
-.cinfo b{display:block;color:var(--blue);font-size:14.5px}
+.cinfo .ic{width:48px;height:48px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+.cinfo b{display:block;color:var(--brand);font-size:14.5px}
 .cinfo span{font-size:15.5px;font-weight:700;color:var(--ink)}
-.cpanel{background:linear-gradient(120deg,var(--green) 0%,#1CC985 100%);border-radius:26px;padding:56px 50px;text-align:center;color:#fff}
+.cpanel{background:linear-gradient(120deg,rgba(23,58,18,.94) 0%,rgba(45,122,18,.86) 100%),url(assets/ankara.jpg) center/cover;border-radius:26px;padding:56px 50px;text-align:center;color:#fff}
 .cpanel h2{color:#fff;font-size:32px;max-width:560px;margin:0 auto}
-.cpanel p{color:#EAFBF3;margin:16px auto 30px;max-width:520px}
+.cpanel p{color:#E3EBDD;margin:16px auto 30px;max-width:520px}
 .cpanel .hero-cta{justify-content:center}
 
 /* footer */
 footer{background:var(--ink);color:#B7B9C4;padding-top:70px}
 .fgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:40px;padding-bottom:44px}
-.flogo{color:#fff;font-weight:800;font-size:21px;margin-bottom:16px;display:block}
-.flogo b{color:var(--green)}
+.flogo{display:block;margin-bottom:18px;line-height:0}
+.flogo img{height:50px;width:auto}
 footer p{font-size:14px;line-height:1.7;color:#8E90A0;max-width:320px}
 .fsocial{display:flex;gap:10px;margin-top:20px}
 .fsocial a{width:34px;height:34px;border-radius:50%;background:#1A1A22;display:grid;place-items:center;color:#fff}
-.fsocial a:hover{background:var(--green)}
-footer h4{color:var(--green);font-size:16px;font-weight:800;margin-bottom:20px}
+.fsocial a:hover{background:var(--accent)}
+footer h4{color:var(--accent);font-size:16px;font-weight:800;margin-bottom:20px}
 footer ul{list-style:none;margin:0;padding:0}
 footer li{margin-bottom:13px;font-size:14.5px}
 footer li a{text-decoration:none;color:#C6C8D4;display:flex;align-items:center;gap:8px}
 footer li a:hover{color:#fff}
 .fbottom{border-top:1px solid #22232C;padding:22px 0;display:flex;justify-content:space-between;align-items:center;font-size:13.5px;color:#7B7D8C;flex-wrap:wrap;gap:10px}
-.fbottom b{color:var(--green)}
+.fbottom b{color:var(--accent)}
 
 @media (max-width:960px){
   section{padding:56px 0}
@@ -212,7 +210,10 @@ footer li a:hover{color:#fff}
   .hero{padding-top:48px}
   .hero .wrap{grid-template-columns:1fr;gap:36px}
   .hero h1{font-size:34px}
-  .hero-art svg{max-width:320px}
+  .hero-watch{gap:18px}
+  .hero-watch .awatch{--w:190px!important}
+  .qrcard{width:122px;padding:10px 10px 8px;border-radius:18px}
+  .qrcard img{width:100px;height:100px}
   .statgrid{grid-template-columns:1fr 1fr}
   .statgrid div{flex-direction:column;gap:6px;padding:24px 18px}
   .statgrid b{font-size:26px}
@@ -230,6 +231,7 @@ footer li a:hover{color:#fff}
 }
 @media (max-width:520px){
   .gallery{grid-template-columns:1fr}
+  .navcta .btn{display:none}
 }
 </style>
 </head>
@@ -251,10 +253,7 @@ footer li a:hover{color:#fff}
 
 <header class="nav">
   <div class="wrap">
-    <a class="logo" href="#top">
-      <span class="logo-main">HS<b>CR</b></span>
-      <span class="logo-caption">by ServStack Tech Solutions</span>
-    </a>
+    <a class="logo" href="#top"><img src="assets/pulsiq-logo.svg" alt="Pulsiq by Servestack Tech Solutions"></a>
     <nav class="navlinks">
       <a href="#about">About</a>
       <a href="#how">How it works</a>
@@ -267,10 +266,10 @@ footer li a:hover{color:#fff}
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
       </button>
       <div class="navphone">
-        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.2" stroke-linecap="round"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2 2C9 21 3 15 3 6a2 2 0 0 1 1-2z"/></svg></span>
+        <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" stroke-width="2.2" stroke-linecap="round"><path d="M4 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L14 13l5 2v4a2 2 0 0 1-2 2C9 21 3 15 3 6a2 2 0 0 1 1-2z"/></svg></span>
         <div><span>Call us</span><b>+260 77 121 9900</b></div>
       </div>
-      <a class="btn btn-green btn-sm" href="#contact">Get in touch</a>
+      <a class="btn btn-accent btn-sm" href="#contact">Get in touch</a>
     </div>
   </div>
   <div class="mobile-menu" id="mobileMenu">
@@ -292,32 +291,17 @@ footer li a:hover{color:#fff}
     <div>
       <span class="eyebrow">BUILT FOR ZAMBIAN HOSPITALITY</span>
       <h1>Service on<br>every wrist.</h1>
-      <p class="lead">HSCR is a wearable table-service system: a guest scans a code, taps what they need, and the waiter's watch buzzes, with no internet, no app and no data bundle involved anywhere in the loop.</p>
+      <p class="lead">Pulsiq is a wearable table-service system: a guest scans a code, taps what they need, and the waiter's watch lights up and beeps, with no internet, no app and no data bundle involved anywhere in the loop.</p>
       <div class="hero-cta">
-        <a class="btn btn-green" href="#how">See how it works</a>
+        <a class="btn btn-accent" href="#how">See how it works</a>
         <a class="btn btn-white" href="#contact">Book a demo</a>
       </div>
     </div>
-    <div class="hero-art" aria-hidden="true">
-      <svg viewBox="0 0 520 460" width="100%" style="max-width:460px">
-        <ellipse cx="260" cy="410" rx="210" ry="24" fill="#ffffff10"/>
-        <circle cx="150" cy="270" r="150" fill="#ffffff0d"/>
-        <g transform="translate(60,190)">
-          <rect x="0" y="0" width="170" height="170" rx="26" fill="#fff"/>
-          <image href="assets/wifi-qr.png" x="20" y="18" width="130" height="130"/>
-          <text x="85" y="158" text-anchor="middle" font-family="Poppins,Arial,sans-serif" font-size="12.5" font-weight="700" fill="#5A6B99">SCAN TO ORDER</text>
-        </g>
-        <path d="M225,235 C 300,190 330,150 360,110" fill="none" stroke="#26D48C" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
-        <path d="M235,255 C 320,220 360,180 400,150" fill="none" stroke="#26D48C" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round" opacity=".5"/>
-        <g transform="translate(330,40)">
-          <rect x="18" y="0" width="76" height="58" rx="14" fill="#122A7A"/>
-          <rect x="26" y="10" width="60" height="60" rx="18" fill="#0B1440"/>
-          <rect x="34" y="18" width="44" height="44" rx="10" fill="#0B0B10"/>
-          <rect x="34" y="18" width="44" height="14" rx="4" fill="#fff"/>
-          <circle cx="98" cy="14" r="15" fill="#26D48C"/>
-          <path d="M91,14 l5,5 l9,-10" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-        </g>
-      </svg>
+    <div class="hero-art">
+      <div class="hero-watch">
+        <div class="qrcard"><img src="assets/wifi-qr.png" alt="Table QR code"><span>SCAN TO ORDER</span></div>
+        <div class="awatch" style="--w:240px"><div class="strap"></div><div class="case"><img src="assets/watch-home.png" alt="Pulsiq watch home screen with Order, Bill, Waiter and Water tiles and request badges"></div><div class="strap bot"></div></div>
+      </div>
     </div>
   </div>
 </section>
@@ -338,23 +322,16 @@ footer li a:hover{color:#fff}
 <section class="about" id="about">
   <div class="wrap">
     <div class="about-stack">
-      <div class="pc1 frame"><div class="watchwrap"><div class="strap top"></div><div class="bezel"><div class="eink idle">
-        <div class="e-top">HSCR SYSTEM</div><div class="e-mid">INTERACT WITH<br>CUSTOMERS</div>
-        <div class="e-bot">WAITING FOR<br>CUSTOMER REQUEST</div>
-      </div></div><div class="strap bot"></div></div></div>
-      <div class="pc2 frame"><div class="watchwrap"><div class="strap top"></div><div class="bezel"><div class="eink">
-        <div class="e-atop">SERVICE NEEDED</div><div class="e-table">TABLE 7</div><div class="e-rule" style="top:46px"></div>
-        <div class="e-msg">WAITER NEEDED AT<br>TABLE 7</div><div class="e-rule" style="top:100px"></div>
-        <div class="e-foot">&gt; PRESS MENU<br>&nbsp; WHEN DELIVERED</div>
-      </div></div><div class="strap bot"></div></div></div>
+      <div class="pc1 frame"><div class="awatch" style="--w:160px"><div class="strap"></div><div class="case"><img src="assets/watch-home.png" alt="Pulsiq home screen: clock, battery and four service tiles, two with request badges"></div><div class="strap bot"></div></div></div>
+      <div class="pc2 frame"><div class="awatch" style="--w:160px"><div class="strap"></div><div class="case"><img src="assets/watch-alert.png" alt="Pulsiq request screen: Bill needed at Table 7, with an Attended button"></div><div class="strap bot"></div></div></div>
     </div>
     <div>
-      <span class="eyebrow">ABOUT HSCR</span>
+      <span class="eyebrow">ABOUT PULSIQ</span>
       <h2>Built in Zambia, for the way Zambian venues actually run.</h2>
       <p class="lead">Most table-service technology assumes stable venue Wi-Fi, a data bundle, and power that never cuts out. In Zambia, none of those can be counted on, so we built the opposite: a watch that creates its own network and needs nothing from the venue at all.</p>
-      <p class="lead" style="margin-top:14px">Founded to make good service possible everywhere from a Lusaka bistro to a Livingstone lodge, without asking the owner to first solve their internet.</p>
+      <p class="lead" style="margin-top:14px">Made by Servestack Tech Solutions to make good service possible everywhere from a Lusaka bistro to a Livingstone lodge, without asking the owner to first solve their internet.</p>
       <div class="flagbar"><i style="background:#198A00"></i><i style="background:#EF7D00"></i><i style="background:#DE2010"></i><i style="background:#FFFFFF;border:1px solid #eee"></i></div>
-      <a class="btn btn-green" href="#how">See how it works</a>
+      <a class="btn btn-accent" href="#how">See how it works</a>
     </div>
   </div>
 </section>
@@ -381,18 +358,14 @@ footer li a:hover{color:#fff}
       </div>
       <div class="gtile">
         <div class="card"><div class="num">3</div>
-          <div class="vis"><div class="watchwrap" style="transform:scale(.72)"><div class="strap top"></div><div class="bezel"><div class="eink">
-            <div class="e-atop">SERVICE NEEDED</div><div class="e-table">TABLE 7</div><div class="e-rule" style="top:46px"></div>
-            <div class="e-msg">WAITER NEEDED AT<br>TABLE 7</div><div class="e-rule" style="top:100px"></div>
-            <div class="e-foot">&gt; PRESS MENU<br>&nbsp; WHEN DELIVERED</div>
-          </div></div><div class="strap bot"></div></div></div>
-          <h3>Buzz</h3><p>The watch vibrates and shows the table until it's handled.</p>
+          <div class="vis"><div class="awatch" style="--w:104px"><div class="strap"></div><div class="case"><img src="assets/watch-alert.png" alt="Watch showing Bill needed at Table 7"></div><div class="strap bot"></div></div></div>
+          <h3>Alert</h3><p>The waiter's watch beeps, badges the request and shows the table until it's attended.</p>
         </div>
       </div>
       <div class="gtile">
         <div class="card"><div class="num">4</div>
           <div class="vis"><div class="iphone" style="width:100px"><div class="frame"><div class="screen"><img src="assets/guest-sent.png" alt="Request confirmed screen on an iPhone"></div><div class="island"></div></div><i class="side action"></i><i class="side vol-up"></i><i class="side vol-down"></i><i class="side power"></i></div></div>
-          <h3>Deliver</h3><p>Staff serve the table and press a button to resolve it.</p>
+          <h3>Deliver</h3><p>Staff serve the table and tap Attended to clear it. The guest's phone confirms.</p>
         </div>
       </div>
     </div>
@@ -411,13 +384,13 @@ footer li a:hover{color:#fff}
       <div class="adv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
         <h3>Nothing to install</h3><p>Guests use the browser already on their phone. Joining takes one QR scan, no app, no account.</p></div>
       <div class="adv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg>
-        <h3>Impossible to miss</h3><p>A repeating vibration and an on-screen table number, not a beep across a noisy room.</p></div>
+        <h3>Impossible to miss</h3><p>A loud repeating beep on the waiter's own wrist, a blinking badge and the table number on a bright colour screen, until someone taps Attended.</p></div>
       <div class="adv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
-        <h3>Built to be affordable</h3><p>Off-the-shelf electronics and a sunlight-readable e-paper screen keep unit cost low and battery life long.</p></div>
+        <h3>Built to be affordable</h3><p>Off-the-shelf electronics keep unit cost low, and a rechargeable battery with a live on-screen gauge means no surprises mid-shift.</p></div>
       <div class="adv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14a5 5 0 0 1 4.5 5"/></svg>
         <h3>Locally supported</h3><p>Set up, spares and support from a team on the ground, not a call centre in another time zone.</p></div>
       <div class="adv"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
-        <h3>One watch, one table</h3><p>Simple to reason about for staff: each watch belongs to a table, and shows exactly what that table needs.</p></div>
+        <h3>Every request queued</h3><p>Requests from several tables wait in line on the watch, each service with its own badge, so nothing is forgotten in a rush.</p></div>
     </div>
   </div>
 </section>
@@ -435,7 +408,7 @@ footer li a:hover{color:#fff}
         <tr><td>Waving / calling out</td><td class="y">Yes</td><td class="y">Yes</td><td class="n">No, needs eye contact</td></tr>
         <tr><td>Imported pagers</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes</td></tr>
         <tr><td>Cloud QR-ordering apps</td><td class="n">No, needs venue Wi-Fi &amp; data</td><td class="m">Browser-based</td><td class="m">Depends on staff devices</td></tr>
-        <tr class="us"><td>HSCR</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, repeating wrist alert</td></tr>
+        <tr class="us"><td>Pulsiq</td><td class="y">Yes</td><td class="y">Yes</td><td class="y">Yes, beeps on the wrist until attended</td></tr>
       </tbody>
     </table>
     </div>
@@ -460,7 +433,7 @@ footer li a:hover{color:#fff}
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>Table QR cards for every table</li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>Setup &amp; support included</li>
         </ul>
-        <a class="btn btn-blue" href="#contact" style="width:100%;justify-content:center">Get started</a>
+        <a class="btn btn-brand" href="#contact" style="width:100%;justify-content:center">Get started</a>
       </div>
       <div class="ptier feat">
         <span class="ptag">Pro &middot; most popular</span>
@@ -472,7 +445,7 @@ footer li a:hover{color:#fff}
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>Table QR cards for every table</li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>Setup &amp; support included</li>
         </ul>
-        <a class="btn btn-blue" href="#contact" style="width:100%;justify-content:center">Get started</a>
+        <a class="btn btn-brand" href="#contact" style="width:100%;justify-content:center">Get started</a>
       </div>
       <div class="ptier">
         <span class="ptag">Premium</span>
@@ -484,7 +457,7 @@ footer li a:hover{color:#fff}
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>Table QR cards for every table</li>
           <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg>Priority setup &amp; support</li>
         </ul>
-        <a class="btn btn-blue" href="#contact" style="width:100%;justify-content:center">Get started</a>
+        <a class="btn btn-brand" href="#contact" style="width:100%;justify-content:center">Get started</a>
       </div>
     </div>
     <p class="trial">Need a custom number of watches or tables? Get in touch and we'll put together a package that fits.</p>
@@ -517,7 +490,7 @@ footer li a:hover{color:#fff}
       <p>From a Lusaka bistro to a Livingstone lodge, we'll help you get your first watches on the floor.</p>
       <div class="hero-cta">
         <a class="btn btn-white" href="mailto:info@hscr.online">Email info@hscr.online</a>
-        <a class="btn btn-blue" href="https://hscr.online">Try the live demo &rarr;</a>
+        <a class="btn btn-accent" href="https://hscr.online">Try the live demo &rarr;</a>
       </div>
     </div>
   </div>
@@ -529,7 +502,7 @@ footer li a:hover{color:#fff}
   <div class="wrap">
     <div class="fgrid">
       <div>
-        <a class="flogo" href="#top">HS<b>CR</b></a>
+        <a class="flogo" href="#top"><img src="assets/pulsiq-logo-white.svg" alt="Pulsiq by Servestack Tech Solutions"></a>
         <p>A wearable table-service system built for Zambian hospitality: no internet, no app, no data bundle.</p>
         <div class="fsocial">
           <a href="#" aria-label="Facebook"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 22v-9h3l1-4h-4V7c0-1 .3-2 2-2h2V1.2c-.4 0-1.7-.2-3.2-.2-3.2 0-5.3 2-5.3 5.5V9H5v4h3.5v9H13z"/></svg></a>
@@ -558,7 +531,7 @@ footer li a:hover{color:#fff}
       </div>
     </div>
     <div class="fbottom">
-      <span><b>HSCR</b> by ServStack Tech Solutions. Made in Zambia. &copy; 2026 All rights reserved.</span>
+      <span><b>Pulsiq</b> by Servestack Tech Solutions. Made in Zambia. &copy; 2026 All rights reserved.</span>
       <span>info@hscr.online &middot; +260 77 121 9900 &middot; +260 96 663 6514</span>
     </div>
   </div>
